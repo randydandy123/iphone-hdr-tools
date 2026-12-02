@@ -4,5 +4,5 @@ Every release raises `version` in `.claude-plugin/plugin.json`. Installed copies
 
 ## 1.0.0 (2026-12-02)
 
-- `hdr-to-apple-log`: iPhone HLG / PQ to Apple Log / Rec.2020 with Apple's published curve and BT.2408 light levels. 23-patch chart self-check. HEVC 10-bit (40 Mb/s per 1080p 30 fps) or ProRes 422 HQ. Premiere tagging by script through a seed project (Premiere colour code 9,1050).
+- `hdr-to-apple-log`: iPhone HLG / PQ to Apple Log / Rec.2020 with Apple's published curve and BT.2408 light levels. 23-patch chart self-check. HEVC 10-bit (40 Mb/s per 1080p 30 fps) or ProRes 422 HQ. Premiere tagging by script through a seed project (Premiere colour code 9,1050), opened as a temporary copy; tested on Premiere 26.5 and 27.0.
 - `hdr-to-sdr`: iPhone HLG / PQ to SDR Rec.709 with Apple's own AVFoundation conversion. Checked swap in place against a verified backup, DaVinci Resolve proxies remade in Resolve's format.

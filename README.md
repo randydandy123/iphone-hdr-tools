@@ -30,7 +30,7 @@ To update later: `/plugin marketplace update iphone-hdr-tools`.
 - `ffmpeg` and `ffprobe` (`brew install ffmpeg`).
 - `python3` (no extra packages).
 - For `hdr-to-sdr`: Xcode command line tools (`xcode-select --install`) for `swiftc`.
-- For tagging in Premiere: Premiere Pro 2026 (tested on 26.5) and a Premiere bridge that runs ExtendScript, such as a Premiere Pro MCP server. Without one, the skill tells you the one menu step to do by hand.
+- For tagging in Premiere: Premiere Pro 2026 or 2027 (tested on 26.5 and 27.0) and a Premiere bridge that runs ExtendScript, such as a Premiere Pro MCP server. Without one, the skill tells you the one menu step to do by hand.
 - For the Resolve proxy relink: DaVinci Resolve Studio (scripting).
 
 ## How it works
