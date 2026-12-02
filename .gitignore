@@ -1,0 +1,8 @@
+.DS_Store
+skills/hdr-to-apple-log/scripts/luts/
+skills/hdr-to-sdr/scripts/sdr
+skills/hdr-to-sdr/scripts/grab
+skills/hdr-to-sdr/scripts/label
+__pycache__/
+*.part.mov
+Adobe Premiere Pro Auto-Save/

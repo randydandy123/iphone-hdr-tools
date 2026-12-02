@@ -1,0 +1,10 @@
+{
+  "name": "iphone-hdr-tools",
+  "version": "1.0.0",
+  "description": "Fix iPhone HDR footage for editing: convert HLG / Dolby Vision clips to Apple Log for grading in Premiere Pro (tagged by script), or to SDR Rec.709 with Apple's own conversion for DaVinci Resolve and any editor. Runs on a Mac.",
+  "author": { "name": "Sharon Gol" },
+  "homepage": "https://github.com/randydandy123/iphone-hdr-tools",
+  "repository": "https://github.com/randydandy123/iphone-hdr-tools",
+  "license": "MIT",
+  "keywords": ["iphone", "hdr", "hlg", "apple-log", "sdr", "rec709", "premiere-pro", "davinci-resolve", "color", "video"]
+}

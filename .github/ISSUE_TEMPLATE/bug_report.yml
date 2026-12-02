@@ -1,0 +1,33 @@
+name: Something went wrong
+description: A conversion, check or Premiere/Resolve step did not work.
+labels: [bug]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill
+      options: [hdr-to-apple-log, hdr-to-sdr]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations: { required: true }
+  - type: textarea
+    id: probe
+    attributes:
+      label: ffprobe of one source clip
+      description: "Paste the output of: ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,pix_fmt,color_transfer,color_primaries -of default=nw=1 YOUR_CLIP"
+      render: text
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: macOS, Mac chip, ffmpeg -version (first line), iPhone model, Premiere or Resolve version.
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: Log rows
+      description: The rows marked CHECK or FAILED from hdr_to_applelog_log.json or hdr_to_sdr_log.json, and the chart check result.
+      render: text

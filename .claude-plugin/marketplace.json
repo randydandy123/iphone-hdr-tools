@@ -1,0 +1,14 @@
+{
+  "name": "iphone-hdr-tools",
+  "owner": {
+    "name": "Sharon Gol"
+  },
+  "description": "Claude Code skills that fix iPhone HDR footage for editing: Apple Log for Premiere Pro, SDR Rec.709 for any editor.",
+  "plugins": [
+    {
+      "name": "iphone-hdr-tools",
+      "source": "./",
+      "description": "iPhone HDR to Apple Log (Premiere Pro) and to SDR Rec.709 (DaVinci Resolve and any editor), on a Mac."
+    }
+  ]
+}
