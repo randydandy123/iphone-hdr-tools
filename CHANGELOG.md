@@ -2,6 +2,10 @@
 
 Every release raises `version` in `.claude-plugin/plugin.json`. Installed copies only update when that number changes.
 
+## 1.0.2 (2026-12-02)
+
+- README: what using it looks like, step by step, and installing by asking Claude. No code changes.
+
 ## 1.0.1 (2026-12-02)
 
 - README: which skill for which editor, and how to use each with DaVinci Resolve, Premiere Pro and Final Cut Pro. No code changes.

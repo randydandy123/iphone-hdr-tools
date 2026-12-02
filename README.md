@@ -15,25 +15,38 @@ Not sure? Use `hdr-to-sdr`. It is the one most people want.
 
 ## Install
 
-In Claude Code:
+You need a Mac and [Claude Code](https://claude.com/claude-code), in the terminal or in the Code tab of the Claude desktop app. It does not work in a normal claude.ai chat, because it has to reach the video files on your Mac.
+
+**The easy way:** paste this page's link into Claude Code and say *"install this plugin"*. Claude runs the install for you.
+
+**Or type the two lines yourself:**
 
 ```text
 /plugin marketplace add randydandy123/iphone-hdr-tools
 /plugin install iphone-hdr-tools@iphone-hdr-tools
 ```
 
-Then ask in plain words, for example:
+Either way, it works from your next new session. To update later: `/plugin marketplace update iphone-hdr-tools`.
 
-- *"fix the HDR clips in ~/Movies/shoot, make them SDR for DaVinci"*
-- *"convert the iPhone clips in ~/Movies/shoot to Apple Log for Premiere"*
+## What it looks like
 
-To update later: `/plugin marketplace update iphone-hdr-tools`.
+Nothing new appears on your screen: no window, no button, no menu. The plugin teaches Claude a new skill, and you keep chatting as usual.
+
+1. **Install once** (above).
+2. **Ask in plain words**, for example:
+   - *"fix the HDR clips in ~/Movies/shoot, make them SDR for DaVinci"*
+   - *"convert the iPhone clips in ~/Movies/shoot to Apple Log for Premiere"*
+3. **Claude works on your Mac.** In the chat you see it:
+   - run a quick test on a made-up test picture first (a few seconds) and say it passed, which proves the conversion works on your Mac;
+   - ask your permission before it runs a command, the same "Allow?" prompts you already know;
+   - convert the clips and list each one, converted or skipped because it was already normal.
+4. **Fixed clips land in a new folder.** Claude ends with one plain sentence, for example: *"12 clips converted, 3 skipped as already normal, the fixed copies are in ~/Movies/SDR-stage."* Your original clips are untouched. Import the new ones into your editor.
 
 ## Requirements
 
 - macOS on Apple Silicon (tested on macOS 15).
-- `ffmpeg` and `ffprobe` (`brew install ffmpeg`).
-- `python3` (no extra packages).
+- `ffmpeg` and `ffprobe`, a free video tool (`brew install ffmpeg`). If it is missing, Claude tells you and can install it for you.
+- `python3` (comes with the Mac's developer tools; no extra packages).
 - For `hdr-to-sdr`: Xcode command line tools (`xcode-select --install`), for Apple's conversion.
 
 That is all. No editor plugin is needed for either skill.
