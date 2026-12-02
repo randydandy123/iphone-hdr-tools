@@ -1,6 +1,6 @@
 ---
 name: hdr-to-apple-log
-description: Converts iPhone HDR video (HLG, or Dolby Vision / PQ) into Apple Log / Rec.2020 files for colour grading in Adobe Premiere Pro, then tags the clips as Apple Log in Premiere by script. Use when someone wants to grade iPhone HDR footage like Apple Log, use an Apple Log LUT on HLG clips, or says "convert my iPhone HDR to Apple Log", "make it log for Premiere", "the HDR clips look washed out and I want to grade them". Runs on a Mac with ffmpeg. Not for clips already shot in Apple Log, SDR clips, or edited exports. For a finished normal-looking file with nothing to grade, use hdr-to-sdr instead.
+description: Converts iPhone HDR video (HLG, or Dolby Vision / PQ) into Apple Log / Rec.2020 files for colour grading in Adobe Premiere Pro, then tags the clips as Apple Log in Premiere, with no plugin or bridge needed. Use when someone wants to grade iPhone HDR footage like Apple Log, use an Apple Log LUT on HLG clips, or says "convert my iPhone HDR to Apple Log", "make it log for Premiere", "the HDR clips look washed out and I want to grade them". Runs on a Mac with ffmpeg. Not for clips already shot in Apple Log, SDR clips, or edited exports. For a finished normal-looking file with nothing to grade, use hdr-to-sdr instead.
 license: MIT
 ---
 
@@ -12,7 +12,8 @@ The conversion happens to the file, once, on the Mac. The originals are never ch
 
 Scripts (in `${CLAUDE_SKILL_DIR}/scripts/`, run with `python3`, need `ffmpeg` and `ffprobe` on the PATH, nothing else):
 - `hdr_to_applelog.py`: the chart check and the conversion. It writes its two lookup tables into `scripts/luts/` on first run.
-- `premiere_tag_applelog.jsx`: tags the converted clips as Apple Log in Premiere.
+- `tag_premiere_project.py`: tags the converted clips as Apple Log in a copy of a Premiere project file. Nothing else needed.
+- `premiere_tag_applelog.jsx`: the same, live inside an open Premiere, for people who already run a Premiere bridge.
 
 ## The steps
 
@@ -22,16 +23,18 @@ Scripts (in `${CLAUDE_SKILL_DIR}/scripts/`, run with `python3`, need `ffmpeg` an
 2. **Convert** (nothing in the source folder changes):
    `python3 ${CLAUDE_SKILL_DIR}/scripts/hdr_to_applelog.py convert FOLDER_OR_FILE... --out ~/Movies/AppleLog`
    Every HLG or PQ clip becomes `OUT/<its folder>/<same name>.mov`; SDR clips are skipped. HEVC 10-bit by default at 40 Mb/s for 1080p 30 fps (scaled up for 4K and 60 fps), about 4 to 5 times an iPhone file's size. `--prores` writes ProRes 422 HQ, closest to the formula and larger again. Check free disk space first. Each file is checked: same frame count, 10-bit, Rec.2020, no HLG or PQ label, sound kept. Any row marked CHECK is looked at before going on. The phone's rotation is baked in and the creation date kept. A 6-minute 1080p clip converts in about a minute and a half on an Apple Silicon Mac.
-3. **In Premiere** (needs a Premiere bridge that can run ExtendScript, such as a Premiere Pro MCP server):
-   1. Import the `--out` folder into the project.
-   2. Run `premiere_tag_applelog.jsx` through the bridge, with `__FOLDER__` replaced by the `--out` folder and `__SEED__` by `${CLAUDE_SKILL_DIR}/assets`. It opens a temporary copy of `assets/applelog-seed.prproj` beside the open project, copies its one clip's Apple Log colour space onto every clip from that folder, closes and deletes the copy, and lists each clip's colour space. The copy matters: a newer Premiere upgrades a project's format and saves it on open, which would otherwise change the shipped seed. The seed's own video file does not need to be found; Premiere copies the colour space from the offline clip too. Every line must read `Apple Log/Rec. 2020`. The script uses `return` because most bridges wrap the code in a function; if yours evaluates it at top level, wrap the body in `(function(){ ... })()`.
-   3. Turn on sequence colour management (Rec.709 output for social media) so Premiere shows the Log clips normally, or put a creative Apple Log LUT on an adjustment layer. Not both.
+3. **In Premiere.** Pick one of three routes, best first:
+   - **A. Project file, no bridge (works for everyone).** Import the `--out` folder into the project, save, and close the project in Premiere. Then:
+     `python3 ${CLAUDE_SKILL_DIR}/scripts/tag_premiere_project.py PROJECT.prproj ~/Movies/AppleLog`
+     It writes `PROJECT - Apple Log.prproj` beside the original with every clip from that folder set to Apple Log / Rec. 2020, and lists them. The original project is never written. Open the copy. `--dry` lists what it would tag without writing. Tested on Premiere 2026 and 2027 project formats.
+   - **B. Live, through a Premiere bridge** (for people who already run a Premiere MCP server or similar that executes ExtendScript): import the folder, then run `premiere_tag_applelog.jsx` with `__FOLDER__` replaced by the `--out` folder and `__SEED__` by `${CLAUDE_SKILL_DIR}/assets`. It opens a temporary copy of `assets/applelog-seed.prproj` beside the open project, copies its one clip's Apple Log colour space onto every clip from that folder, closes and deletes the copy, and lists each clip's colour space. The copy matters: a newer Premiere upgrades a project's format and saves it on open, which would otherwise change the shipped seed. The seed's own video file does not need to be found. The script uses `return` because most bridges wrap code in a function; if yours runs it at top level, wrap the body in `(function(){ ... })()`.
+   - **C. By hand:** select the clips, right-click, Modify, Interpret Footage, Color Management, Override Media Color Space: Apple Log / Rec. 2020.
 
-   No bridge: select the clips, right-click, Modify, Interpret Footage, Color Management, Override Media Color Space: Apple Log / Rec. 2020.
+   Every route must end with each clip reading `Apple Log/Rec. 2020`. Then turn on sequence colour management (Rec.709 output for social media) so Premiere shows the Log clips normally, or put a creative Apple Log LUT on an adjustment layer. Not both.
 
-### Why the seed project
+### How the tag is written
 
-Premiere's scripting can copy a colour space from one clip to another but cannot create one by name: `setOverrideColorSpace()` refuses a string or a number, and `getOverrideColorSpaceList()` fails in Premiere 26.5 and 27.0. In the project file an override is stored on the clip's VideoStream as `<OverriddenColorSpace>{"baseColorProfile":{"colorProfileData":"AQAAAP////8=","colorProfileName":"9,1050,0,Full,RGB,32f,Scene-Referred"},"baseProfileType":1}</OverriddenColorSpace>` plus `<IsColorSpacOverridden>true</IsColorSpacOverridden>`. The name is Premiere's code for primaries, transfer and matrix: 9 is Rec.2020 and 1050 is Apple Log. The seed was written that way once, so the script never edits the user's project file. If the seed ever reads anything other than Apple Log, the script stops.
+Premiere's scripting can copy a colour space from one clip to another but cannot create one by name: `setOverrideColorSpace()` refuses a string or a number, and `getOverrideColorSpaceList()` fails in Premiere 26.5 and 27.0. In the project file an override is stored on the clip's VideoStream as `<OverriddenColorSpace>{"baseColorProfile":{"colorProfileData":"AQAAAP////8=","colorProfileName":"9,1050,0,Full,RGB,32f,Scene-Referred"},"baseProfileType":1}</OverriddenColorSpace>` plus `<IsColorSpacOverridden>true</IsColorSpacOverridden>`. The name is Premiere's code for primaries, transfer and matrix: 9 is Rec.2020 and 1050 is Apple Log. Route A writes exactly those two lines on each matching clip's VideoStream in a copy of the project. Route B cannot write a colour space by name from a script, so it copies one from the seed, a tiny project written that way once; if the seed ever reads anything other than Apple Log, it stops.
 
 Other codes found the same way, for anyone adapting this to another camera: 1070,1050 Apple Log / Wide Gamut; 9,1001 Sony S-Log3 / Rec.2020; 9,1065 Fujifilm F-Log; 9,1070 Leica L-Log; 9,1075 Nikon N-Log; 1055,1055 DJI D-Log / D-Gamut; 1060,1060 RED Log3G10 / Wide Gamut; 1040,1040 ARRI LogC3; 1041,1041 ARRI LogC4.
 
